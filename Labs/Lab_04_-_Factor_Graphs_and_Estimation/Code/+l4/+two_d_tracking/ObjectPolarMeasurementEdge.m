@@ -79,9 +79,10 @@ classdef ObjectPolarMeasurementEdge < g2o.core.BaseUnaryEdge
             %   between the predicted and actual range-bearing measurement.
             %
 
-            % Compute the error
-            warning('ObjectPolarMeasurementEdge.computeError: complete implementation')
-            obj.errorZ = zeros(2, 1);
+            dXY = obj.edgeVertices{1}.estimate([1 3]) - obj.sensorPose(1:2);
+            zHat = [norm(dXY); atan2(dXY(2), dXY(1)) - obj.sensorPose(3)];
+            obj.errorZ = obj.z - zHat;
+            obj.errorZ(2) = g2o.stuff.normalize_theta(obj.errorZ(2));
         end
         
         function linearizeOplus(obj)
@@ -94,13 +95,10 @@ classdef ObjectPolarMeasurementEdge < g2o.core.BaseUnaryEdge
             %   Compute the Jacobian of the error function with respect to
             %   the vertex.
             %
-            
             dXY = obj.edgeVertices{1}.x([1 3]) - obj.sensorPose(1:2);
             r = norm(dXY);
-            
-            warning('ObjectPolarMeasurementEdge.linearizeOplus: complete implementation')
-            obj.J{1} = [0 0 0 0;
-                0 0 0 0];
+            obj.J{1} = [-dXY(1) / r, 0, -dXY(2) / r, 0;
+                dXY(2) / (r^2), 0, -dXY(1) / (r^2), 0];
         end        
     end
 end

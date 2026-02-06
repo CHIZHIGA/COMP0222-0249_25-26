@@ -44,9 +44,8 @@ classdef ObjectGPSMeasurementEdge < g2o.core.BaseUnaryEdge
             % The error model e(x,z) has the form
             %   e(x, z) = [zx - x; zy -y]
 
-            % Compute the error
-            warning('ObjectGPSMeasurementEdge.computeError: complete implementation')
-            obj.errorZ = zeros(2, 1);
+            x = obj.edgeVertices{1}.estimate();
+            obj.errorZ = obj.z - x([1 3]);
         end
         
         function linearizeOplus(obj)
@@ -59,9 +58,8 @@ classdef ObjectGPSMeasurementEdge < g2o.core.BaseUnaryEdge
             %   Compute the Jacobian of the error function with respect to
             %   the vertex.
             %
-            warning('ObjectGPSMeasurementEdge.linearizeOplus: complete implementation')
-            obj.J{1} = [0 0 0 0;
-                0 0 0 0];
+            obj.J{1} = [-1 0 0 0;
+                0 0 -1 0];
         end        
     end
 end

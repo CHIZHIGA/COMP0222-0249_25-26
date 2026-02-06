@@ -70,8 +70,11 @@ classdef LandmarkRangeBearingEdge < g2o.core.BaseUnaryEdge
             %   Compute the value of the error, which is the difference
             %   between the predicted and actual range-bearing measurement.
 
-            warning('LandmarkRangeBearingEdge.computeError: complete implementation')
-            obj.errorZ = zeros(2, 1);
+            x = obj.edgeVertices{1}.estimate();
+            dx = obj.landmark(1:2) - x(1:2);
+            zHat = [norm(dx); atan2(dx(2), dx(1)) - x(3)];
+            obj.errorZ = obj.z - zHat;
+            obj.errorZ(2) = g2o.stuff.normalize_theta(obj.errorZ(2));
         end
         
         function linearizeOplus(obj)
@@ -88,9 +91,8 @@ classdef LandmarkRangeBearingEdge < g2o.core.BaseUnaryEdge
             x = obj.edgeVertices{1}.estimate();
             dx = obj.landmark(1:2) - x(1:2);
             r = norm(dx);
-            warning('ObjectPolarMeasurementEdge.linearizeOplus: complete implementation')
-            obj.J{1} = [0 0 0;
-                0 0 0];
+            obj.J{1} = [dx(1) / r, dx(2) / r, 0;
+                -dx(2) / (r^2), dx(1) / (r^2), 1];
         end        
     end
 end
